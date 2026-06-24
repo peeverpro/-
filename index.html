@@ -984,6 +984,151 @@
       border-radius: 12px;
     }
 
+    /* --- SETTINGS PANEL (HOME SCREEN) --- */
+    .settings-panel {
+      width: 100%;
+      margin-bottom: 25px;
+      text-align: left;
+    }
+
+    .settings-label {
+      font-family: 'Mitr', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--secondary);
+      margin-bottom: 10px;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    .mode-selector {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      font-family: 'Mitr', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 400;
+      padding: 10px 18px;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      justify-content: center;
+      min-width: 100px;
+    }
+
+    .mode-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.25);
+      transform: translateY(-2px);
+    }
+
+    .mode-btn.active {
+      background: rgba(0, 242, 254, 0.1);
+      border-color: var(--secondary);
+      color: var(--secondary);
+      box-shadow: 0 0 15px rgba(0, 242, 254, 0.15);
+    }
+
+    .mode-btn .mode-icon {
+      font-size: 1.2rem;
+    }
+
+    .team-inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.4s ease;
+      overflow: hidden;
+      max-height: 50px;
+      opacity: 1;
+    }
+
+    .input-group.hidden {
+      max-height: 0;
+      opacity: 0;
+      margin: 0;
+      padding: 0;
+    }
+
+    .input-group .input-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .input-group input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .input-group input::placeholder {
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    .input-group input:focus {
+      border-color: var(--secondary);
+      background: rgba(0, 242, 254, 0.06);
+      box-shadow: 0 0 10px rgba(0, 242, 254, 0.1);
+    }
+
+    /* Single player / solo header adjustments */
+    .game-header.single-player {
+      justify-content: center;
+    }
+
+    .game-header.single-player .scoreboard {
+      max-width: 300px;
+    }
+
+    .results-comparison.single-result {
+      justify-content: center;
+    }
+
+    .results-comparison.single-result .result-card {
+      max-width: 250px;
+    }
+
+    /* Solo rating badge */
+    .solo-rating {
+      font-family: 'Mitr', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-top: 10px;
+      padding: 8px 24px;
+      border-radius: 12px;
+      background: rgba(255, 215, 0, 0.08);
+      border: 1px solid rgba(255, 215, 0, 0.2);
+      display: inline-block;
+    }
+
     /* Score particles container */
     #score-particles-container {
       position: absolute;
@@ -1220,7 +1365,35 @@
           <path d="M45 45 C48 35, 58 25, 75 25 C75 25, 65 38, 55 42 Z" fill="url(#logoGrad)" />
         </svg>
         <h1 class="game-title">เปิดป้ายท้าชิง<br>กวีเอกสุนทรภู่</h1>
-        <p class="game-subtitle">เกมตอบคำถามผจญภัยวรรณคดี 2 ทีม</p>
+        <p class="game-subtitle">เกมตอบคำถามผจญภัยวรรณคดี</p>
+
+        <!-- Settings Panel -->
+        <div class="settings-panel">
+          <div class="settings-label">⚙️ โหมดการเล่น</div>
+          <div class="mode-selector">
+            <button class="mode-btn active" data-mode="2teams">
+              <span class="mode-icon">👥</span> 2 ทีม
+            </button>
+            <button class="mode-btn" data-mode="1team">
+              <span class="mode-icon">👤</span> ทีมเดียว
+            </button>
+            <button class="mode-btn" data-mode="solo">
+              <span class="mode-icon">🎮</span> Solo
+            </button>
+          </div>
+
+          <div class="team-inputs">
+            <div class="input-group" id="input-group-a">
+              <span class="input-dot" style="background: var(--team-a-color);"></span>
+              <input type="text" id="input-team-a" placeholder="ชื่อทีม A (เช่น ทีมสุนทรภู่)" maxlength="20">
+            </div>
+            <div class="input-group" id="input-group-b">
+              <span class="input-dot" style="background: var(--team-b-color);"></span>
+              <input type="text" id="input-team-b" placeholder="ชื่อทีม B (เช่น ทีมพระอภัยมณี)" maxlength="20">
+            </div>
+          </div>
+        </div>
+
         <button id="btn-start" class="btn-glass">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
             <path d="M8 5v14l11-7z" />
@@ -1244,12 +1417,12 @@
       </div>
 
       <!-- Scores Header -->
-      <div class="game-header">
+      <div class="game-header" id="game-header">
         <div id="score-team-a" class="scoreboard team-a">
           <div class="scoreboard-name">
             <span class="team-dot"
               style="display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--team-a-color);"></span>
-            ทีม A
+            <span id="label-team-a-name">ทีม A</span>
           </div>
           <div class="scoreboard-score" id="val-score-a">0</div>
         </div>
@@ -1258,7 +1431,7 @@
           <div class="scoreboard-name">
             <span class="team-dot"
               style="display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--team-b-color);"></span>
-            ทีม B
+            <span id="label-team-b-name">ทีม B</span>
           </div>
           <div class="scoreboard-score" id="val-score-b">0</div>
         </div>
@@ -1304,15 +1477,16 @@
         <p class="victory-subtitle" id="win-announcement">ยินดีด้วยกับชัยชนะในศึกตอบคำถามครี้งนี้</p>
 
         <!-- Scoreboard Comparison cards -->
-        <div class="results-comparison">
+        <div class="results-comparison" id="results-comparison">
           <div class="result-card team-a-card" id="win-card-a">
-            <div class="result-team-name">ทีม A</div>
+            <div class="result-team-name" id="win-name-a">ทีม A</div>
             <div class="result-score" id="win-score-a">0</div>
             <div class="result-outcome" id="win-outcome-a">ผู้ชนะ</div>
+            <div class="solo-rating" id="solo-rating" style="display:none;"></div>
           </div>
 
           <div class="result-card team-b-card" id="win-card-b">
-            <div class="result-team-name">ทีม B</div>
+            <div class="result-team-name" id="win-name-b">ทีม B</div>
             <div class="result-score" id="win-score-b">0</div>
             <div class="result-outcome" id="win-outcome-b">ผู้ชนะ</div>
           </div>
@@ -1402,7 +1576,7 @@
     <div class="transition-banner">
       <div class="transition-label">ผลัดรอบการเล่น</div>
       <div class="transition-team-name" id="transition-team-text">ทีม A</div>
-      <div class="transition-action">ส่งสิทธิ์ให้ทีมถัดไป!</div>
+      <div class="transition-action" id="transition-action-text">ส่งสิทธิ์ให้ทีมถัดไป!</div>
     </div>
   </div>
 
@@ -1517,6 +1691,19 @@
     let cardPoints = 0;
     let cardBonus = null; // null or bonus object
     let questionsOrder = []; // Shuffled list of question indices to match 1-16 cards
+
+    // --- TEAM CONFIGURATION ---
+    let gameMode = '2teams'; // '2teams' | '1team' | 'solo'
+    let teamAName = 'ทีม A';
+    let teamBName = 'ทีม B';
+
+    function getTeamName(team) {
+      return team === 'A' ? teamAName : teamBName;
+    }
+
+    function getTeamColor(team) {
+      return team === 'A' ? 'var(--team-a-color)' : 'var(--team-b-color)';
+    }
 
     // --- WEB AUDIO API SYNTHESIZER ---
     let audioCtx = null;
@@ -1763,11 +1950,62 @@
     // Transition overlay elements
     const transitionOverlay = document.getElementById('transition-overlay');
     const transitionTeamText = document.getElementById('transition-team-text');
+    const transitionActionText = document.getElementById('transition-action-text');
+
+    // Settings panel elements
+    const gameHeader = document.getElementById('game-header');
+    const modeBtns = document.querySelectorAll('.mode-btn');
+    const inputGroupA = document.getElementById('input-group-a');
+    const inputGroupB = document.getElementById('input-group-b');
+    const inputTeamA = document.getElementById('input-team-a');
+    const inputTeamB = document.getElementById('input-team-b');
+    const resultsComparison = document.getElementById('results-comparison');
+
+    // --- MODE SELECTOR LOGIC ---
+    modeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        sounds.click();
+        modeBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        gameMode = btn.dataset.mode;
+
+        // Toggle team name inputs visibility
+        if (gameMode === '2teams') {
+          inputGroupA.classList.remove('hidden');
+          inputGroupB.classList.remove('hidden');
+          inputTeamA.placeholder = 'ชื่อทีม A (เช่น ทีมสุนทรภู่)';
+        } else if (gameMode === '1team') {
+          inputGroupA.classList.remove('hidden');
+          inputGroupB.classList.add('hidden');
+          inputTeamA.placeholder = 'ชื่อทีม (เช่น ทีมสุนทรภู่)';
+        } else {
+          inputGroupA.classList.remove('hidden');
+          inputGroupB.classList.add('hidden');
+          inputTeamA.placeholder = 'ชื่อผู้เล่น (เช่น น้องใหม่)';
+        }
+      });
+    });
 
     // Start Game flow
     btnStart.addEventListener('click', () => {
       sounds.click();
       initAudio();
+
+      // Read team names from inputs
+      const nameA = inputTeamA.value.trim();
+      const nameB = inputTeamB.value.trim();
+
+      if (gameMode === '2teams') {
+        teamAName = nameA || 'ทีม A';
+        teamBName = nameB || 'ทีม B';
+      } else if (gameMode === '1team') {
+        teamAName = nameA || 'ทีมของเรา';
+        teamBName = '';
+      } else {
+        teamAName = nameA || 'ผู้เล่น';
+        teamBName = '';
+      }
+
       setupGame();
       switchScreen(screenHome, screenGame);
     });
@@ -1812,8 +2050,27 @@
       labelScoreA.textContent = "0";
       labelScoreB.textContent = "0";
 
-      // Select random starting team
-      currentTeam = Math.random() < 0.5 ? 'A' : 'B';
+      // Update team name labels in game screen
+      document.getElementById('label-team-a-name').textContent = teamAName;
+      document.getElementById('label-team-b-name').textContent = teamBName;
+
+      // Update winner screen team names
+      document.getElementById('win-name-a').textContent = teamAName;
+      document.getElementById('win-name-b').textContent = teamBName;
+
+      // Configure header layout based on mode
+      if (gameMode === '2teams') {
+        scoreboardB.style.display = '';
+        gameHeader.classList.remove('single-player');
+        turnDisplay.style.display = '';
+        currentTeam = Math.random() < 0.5 ? 'A' : 'B';
+      } else {
+        scoreboardB.style.display = 'none';
+        gameHeader.classList.add('single-player');
+        turnDisplay.style.display = 'none';
+        currentTeam = 'A';
+      }
+
       updateActiveTeamScoreboard();
 
       // Shuffle question mapping
@@ -1836,13 +2093,17 @@
 
         let bonus = null;
         if (Math.random() < 0.2) { // 20% Chance
-          const bonusTypes = [
+          let bonusTypes = [
             { type: 'x2', label: 'โบนัส x2', text: 'โบนัสคะแนนคูณสอง!' },
             { type: 'plus50', label: 'โบนัส +50', text: 'โบนัสบวกเพิ่ม 50 คะแนน!' },
             { type: 'plus100', label: 'โบนัส +100', text: 'โบนัสบวกเพิ่ม 100 คะแนน!' },
             { type: 'steal', label: 'โบนัสขโมยแต้ม', text: 'โบนัสขโมยแต้ม 50 คะแนน!' },
             { type: 'free', label: 'สิทธิ์ตอบฟรี', text: 'สิทธิ์ตอบฟรี! รับคะแนนข้อนี้ทันทีโดยไม่ต้องตอบคำถาม' }
           ];
+          // Remove steal bonus in non-2teams modes
+          if (gameMode !== '2teams') {
+            bonusTypes = bonusTypes.filter(b => b.type !== 'steal');
+          }
           bonus = bonusTypes[Math.floor(Math.random() * bonusTypes.length)];
         }
 
@@ -1870,6 +2131,11 @@
     }
 
     function updateActiveTeamScoreboard() {
+      if (gameMode !== '2teams') {
+        scoreboardA.classList.add('active-turn');
+        scoreboardB.classList.remove('active-turn');
+        return;
+      }
       if (currentTeam === 'A') {
         scoreboardA.classList.add('active-turn');
         scoreboardB.classList.remove('active-turn');
@@ -1880,8 +2146,12 @@
     }
 
     function updateTurnAnnouncement() {
-      const teamLabel = currentTeam === 'A' ? 'ทีม A' : 'ทีม B';
-      const color = currentTeam === 'A' ? 'var(--team-a-color)' : 'var(--team-b-color)';
+      if (gameMode !== '2teams') {
+        turnDisplay.style.display = 'none';
+        return;
+      }
+      const teamLabel = getTeamName(currentTeam);
+      const color = getTeamColor(currentTeam);
       turnDisplay.innerHTML = `ตาของ: <span style="color:${color}; font-weight:800;">${teamLabel}</span>`;
     }
 
@@ -1911,9 +2181,13 @@
     function openQuestionModal(idx) {
       // Setup text values
       modalLblCard.textContent = `แผ่นป้ายที่ ${idx + 1}`;
-      const teamLabel = currentTeam === 'A' ? 'ทีม A' : 'ทีม B';
-      const teamColor = currentTeam === 'A' ? 'var(--team-a-color)' : 'var(--team-b-color)';
-      modalLblTeam.innerHTML = `ตาของ <span style="color:${teamColor};">${teamLabel}</span>`;
+      if (gameMode === '2teams') {
+        const teamLabel = getTeamName(currentTeam);
+        const teamColor = getTeamColor(currentTeam);
+        modalLblTeam.innerHTML = `ตาของ <span style="color:${teamColor};">${teamLabel}</span>`;
+      } else {
+        modalLblTeam.innerHTML = `<span style="color:var(--secondary);">${teamAName}</span>`;
+      }
       modalValPoints.textContent = cardPoints;
 
       // Setup Bonus Banner
@@ -2017,14 +2291,19 @@
         } else if (cardBonus.type === 'plus100') {
           pointsToAward = cardPoints + 100;
         } else if (cardBonus.type === 'steal') {
-          // Steal points from opposite team
-          const opposingTeam = currentTeam === 'A' ? 'B' : 'A';
-          const stolenAmount = Math.min(teamScores[opposingTeam], 50);
-          teamScores[opposingTeam] -= stolenAmount;
-          pointsToAward = cardPoints + stolenAmount;
+          if (gameMode === '2teams') {
+            // Steal points from opposite team
+            const opposingTeam = currentTeam === 'A' ? 'B' : 'A';
+            const stolenAmount = Math.min(teamScores[opposingTeam], 50);
+            teamScores[opposingTeam] -= stolenAmount;
+            pointsToAward = cardPoints + stolenAmount;
 
-          // Refresh opposing team score layout
-          document.getElementById(`val-score-${opposingTeam.toLowerCase()}`).textContent = teamScores[opposingTeam];
+            // Refresh opposing team score layout
+            document.getElementById(`val-score-${opposingTeam.toLowerCase()}`).textContent = teamScores[opposingTeam];
+          } else {
+            // Fallback: convert steal to +50 in solo/1team modes
+            pointsToAward = cardPoints + 50;
+          }
         }
       }
 
@@ -2130,17 +2409,18 @@
         setTimeout(() => {
           endGame();
         }, 800);
-      } else {
+      } else if (gameMode === '2teams') {
         // Toggle Active Team
         currentTeam = currentTeam === 'A' ? 'B' : 'A';
 
-        // Show "ส่งสิทธิ์ให้ทีมถัดไป" Fullscreen banner overlay
+        // Show turn transition overlay
         sounds.turn();
-        const teamLabel = currentTeam === 'A' ? 'ทีม A' : 'ทีม B';
-        const teamColor = currentTeam === 'A' ? 'var(--team-a-color)' : 'var(--team-b-color)';
+        const teamLabel = getTeamName(currentTeam);
+        const teamColor = getTeamColor(currentTeam);
 
         transitionTeamText.textContent = teamLabel;
         transitionTeamText.style.color = teamColor;
+        transitionActionText.textContent = 'ส่งสิทธิ์ให้ทีมถัดไป!';
 
         transitionOverlay.classList.add('active');
 
@@ -2150,6 +2430,7 @@
           updateTurnAnnouncement();
         }, 1300);
       }
+      // In 1team and solo modes: no turn switching, just continue
     }
 
     // End Game Summary
@@ -2160,46 +2441,84 @@
       document.getElementById('win-score-a').textContent = teamScores.A;
       document.getElementById('win-score-b').textContent = teamScores.B;
 
+      // Update team names in winner screen
+      document.getElementById('win-name-a').textContent = teamAName;
+      document.getElementById('win-name-b').textContent = teamBName;
+
       const cardA = document.getElementById('win-card-a');
       const cardB = document.getElementById('win-card-b');
       const outcomeA = document.getElementById('win-outcome-a');
       const outcomeB = document.getElementById('win-outcome-b');
+      const soloRating = document.getElementById('solo-rating');
 
       const headline = document.getElementById('win-headline');
       const sub = document.getElementById('win-announcement');
 
-      // Determine Winner
-      if (teamScores.A > teamScores.B) {
-        headline.textContent = "ทีม A ชนะกวีเอก!";
-        sub.innerHTML = `ยินดีด้วยกับ <span style="color:var(--team-a-color); font-weight:bold;">ทีม A</span> คว้ารางวัลเกียรติยศยอดกวีครานี้!`;
+      // Reset states
+      cardA.classList.remove('winner-card');
+      cardB.classList.remove('winner-card');
+      outcomeA.classList.remove('outcome-draw');
+      outcomeB.classList.remove('outcome-draw');
+      soloRating.style.display = 'none';
 
-        cardA.classList.add('winner-card');
-        cardB.classList.remove('winner-card');
-        outcomeA.textContent = "ผู้ชนะ";
-        outcomeA.classList.remove('outcome-draw');
-        outcomeB.textContent = "ผู้แพ้";
-        outcomeB.classList.remove('outcome-draw');
-      } else if (teamScores.B > teamScores.A) {
-        headline.textContent = "ทีม B ชนะกวีเอก!";
-        sub.innerHTML = `ยินดีด้วยกับ <span style="color:var(--team-b-color); font-weight:bold;">ทีม B</span> คว้ารางวัลเกียรติยศยอดกวีครานี้!`;
+      if (gameMode === '2teams') {
+        // Show both cards
+        cardB.style.display = '';
+        resultsComparison.classList.remove('single-result');
 
-        cardB.classList.add('winner-card');
-        cardA.classList.remove('winner-card');
-        outcomeB.textContent = "ผู้ชนะ";
-        outcomeB.classList.remove('outcome-draw');
-        outcomeA.textContent = "ผู้แพ้";
-        outcomeA.classList.remove('outcome-draw');
+        // Determine Winner
+        if (teamScores.A > teamScores.B) {
+          headline.textContent = `${teamAName} ชนะกวีเอก!`;
+          sub.innerHTML = `ยินดีด้วยกับ <span style="color:var(--team-a-color); font-weight:bold;">${teamAName}</span> คว้ารางวัลเกียรติยศยอดกวีครานี้!`;
+
+          cardA.classList.add('winner-card');
+          outcomeA.textContent = "ผู้ชนะ";
+          outcomeB.textContent = "ผู้แพ้";
+        } else if (teamScores.B > teamScores.A) {
+          headline.textContent = `${teamBName} ชนะกวีเอก!`;
+          sub.innerHTML = `ยินดีด้วยกับ <span style="color:var(--team-b-color); font-weight:bold;">${teamBName}</span> คว้ารางวัลเกียรติยศยอดกวีครานี้!`;
+
+          cardB.classList.add('winner-card');
+          outcomeB.textContent = "ผู้ชนะ";
+          outcomeA.textContent = "ผู้แพ้";
+        } else {
+          // Tie
+          headline.textContent = "ศึกนี้เสมอกัน!";
+          sub.innerHTML = `ทั้งสองทีมยอดเยี่ยมมาก มีไหวพริบและภูมิปัญญาอันเสมอภาค!`;
+
+          cardA.classList.add('winner-card');
+          cardB.classList.add('winner-card');
+          outcomeA.textContent = "เสมอกัน";
+          outcomeA.classList.add('outcome-draw');
+          outcomeB.textContent = "เสมอกัน";
+          outcomeB.classList.add('outcome-draw');
+        }
       } else {
-        // Tie
-        headline.textContent = "ศึกนี้เสมอกัน!";
-        sub.innerHTML = `ทั้งสองทีมยอดเยี่ยมมาก มีไหวพริบและภูมิปัญญาอันเสมอภาค!`;
-
+        // Solo / 1team mode
+        cardB.style.display = 'none';
+        resultsComparison.classList.add('single-result');
         cardA.classList.add('winner-card');
-        cardB.classList.add('winner-card');
-        outcomeA.textContent = "เสมอกัน";
-        outcomeA.classList.add('outcome-draw');
-        outcomeB.textContent = "เสมอกัน";
-        outcomeB.classList.add('outcome-draw');
+
+        const score = teamScores.A;
+        // Calculate solo rating based on total score
+        let rating = '';
+        if (score >= 800) {
+          rating = '🏆 ระดับ: ปราชญ์กวี';
+        } else if (score >= 600) {
+          rating = '⭐ ระดับ: ศิษย์เอกกวี';
+        } else if (score >= 400) {
+          rating = '📚 ระดับ: นักอ่านกวี';
+        } else if (score >= 200) {
+          rating = '📖 ระดับ: ผู้เริ่มต้น';
+        } else {
+          rating = '🌱 ระดับ: ผู้หัดอ่าน';
+        }
+
+        headline.textContent = `จบเกมแล้ว!`;
+        sub.innerHTML = `<span style="color:var(--team-a-color); font-weight:bold;">${teamAName}</span> สะสมคะแนนได้ <strong>${score}</strong> แต้ม`;
+        outcomeA.textContent = '';
+        soloRating.textContent = rating;
+        soloRating.style.display = 'inline-block';
       }
 
       startConfetti();
