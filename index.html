@@ -1,0 +1,2211 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เปิดป้ายท้าชิงกวีเอกสุนทรภู่ - Quiz Board Game</title>
+  <!-- Google Fonts for premium Thai typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;600&family=Sarabun:wght@300;400;600;800&display=swap"
+    rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #ffd700;
+      /* Gold */
+      --primary-glow: rgba(255, 215, 0, 0.5);
+      --secondary: #00f2fe;
+      /* Neon Cyan */
+      --secondary-glow: rgba(0, 242, 254, 0.4);
+      --success: #2ecc71;
+      /* Emerald Green */
+      --success-glow: rgba(46, 204, 113, 0.5);
+      --danger: #e74c3c;
+      /* Ruby Red */
+      --danger-glow: rgba(231, 76, 60, 0.5);
+      --glass-bg: rgba(15, 23, 42, 0.45);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --text: #ffffff;
+      --text-muted: #cbd5e1;
+      --team-a-color: #3498db;
+      --team-b-color: #e67e22;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Sarabun', 'Mitr', sans-serif;
+      background-color: #080c14;
+      /* Try the user's background, overlay on top of a beautiful dark blue/violet gradient */
+      background-image:
+        linear-gradient(135deg, rgba(8, 12, 20, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%),
+        url('https://img1.pic.in.th/images/6088CCB8-5479-4797-8C58-80B9E0EBF6E0.png?fbclid=IwY2xjawSoIk1leHRuA2FlbQIxMABicmlkETFZem5ycHliT3RYTnhoeWh0c3J0YwZhcHBfaWQQMjIyMDM5MTc4ODIwMDg5MgABHn3cegQikW4_6XbYtcWNJVL2QnzCsLxjIDxabAsjQ2r3GU7Fuyym8VhL10Zq_aem_5TRWwIO6aA5w72UXzZkymw');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    /* Floating stars/particles background canvas */
+    #bg-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Confetti Canvas for Winners */
+    #confetti-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 999;
+      pointer-events: none;
+      display: none;
+    }
+
+    /* Master Container */
+    .app-container {
+      width: 100%;
+      max-width: 1000px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 1;
+      position: relative;
+    }
+
+    /* Glassmorphism Panel base */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+      padding: 30px;
+      width: 100%;
+      max-width: 650px;
+      text-align: center;
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Screens styling */
+    .screen {
+      display: none;
+      opacity: 0;
+      transform: translateY(20px);
+      width: 100%;
+      align-items: center;
+      flex-direction: column;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .screen.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* --- HOME SCREEN --- */
+    .game-logo {
+      width: 120px;
+      height: 120px;
+      margin-bottom: 20px;
+      filter: drop-shadow(0 0 20px var(--primary-glow));
+      animation: pulseLogo 3s infinite ease-in-out;
+    }
+
+    @keyframes pulseLogo {
+
+      0%,
+      100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 15px var(--primary-glow));
+      }
+
+      50% {
+        transform: scale(1.08);
+        filter: drop-shadow(0 0 30px var(--primary));
+      }
+    }
+
+    .game-title {
+      font-family: 'Mitr', sans-serif;
+      font-size: 2.8rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      line-height: 1.3;
+      background: linear-gradient(to bottom, #ffffff 30%, #ffd700 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+      filter: drop-shadow(0 2px 10px rgba(255, 215, 0, 0.3));
+    }
+
+    .game-subtitle {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      margin-bottom: 40px;
+      letter-spacing: 1px;
+    }
+
+    /* Glass Buttons */
+    .btn-glass {
+      font-family: 'Mitr', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      padding: 15px 50px;
+      border-radius: 50px;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-glass::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -50%;
+      width: 200%;
+      height: 100%;
+      background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.15), transparent);
+      transform: skewX(-30deg);
+      transition: 0.75s;
+    }
+
+    .btn-glass:hover::before {
+      left: 120%;
+    }
+
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: var(--primary);
+      box-shadow: 0 0 25px var(--primary-glow), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transform: translateY(-3px) scale(1.05);
+      color: var(--primary);
+    }
+
+    .btn-glass:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    /* --- GAME SCREEN --- */
+    .game-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      gap: 20px;
+      max-width: 800px;
+    }
+
+    /* Scoreboards */
+    .scoreboard {
+      flex: 1;
+      padding: 15px 20px;
+      border-radius: 20px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scoreboard.team-a {
+      border-left: 5px solid var(--team-a-color);
+    }
+
+    .scoreboard.team-b {
+      border-left: 5px solid var(--team-b-color);
+    }
+
+    /* Active turn indicator glow */
+    .scoreboard.active-turn {
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateY(-5px);
+    }
+
+    .scoreboard.team-a.active-turn {
+      border-color: var(--team-a-color);
+      box-shadow: 0 0 25px rgba(52, 152, 219, 0.35);
+    }
+
+    .scoreboard.team-b.active-turn {
+      border-color: var(--team-b-color);
+      box-shadow: 0 0 25px rgba(230, 126, 34, 0.35);
+    }
+
+    .scoreboard-name {
+      font-family: 'Mitr', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .scoreboard.team-a .scoreboard-name {
+      color: #85c1e9;
+    }
+
+    .scoreboard.team-b .scoreboard-name {
+      color: #f5b041;
+    }
+
+    .scoreboard-score {
+      font-family: 'Mitr', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1;
+      transition: all 0.3s ease;
+    }
+
+    .turn-announcer {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 8px 24px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--primary);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+      margin-bottom: 25px;
+      animation: pulseTurn 2s infinite ease-in-out;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    @keyframes pulseTurn {
+
+      0%,
+      100% {
+        transform: scale(1);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      }
+
+      50% {
+        transform: scale(1.03);
+        box-shadow: 0 4px 18px rgba(255, 215, 0, 0.15);
+      }
+    }
+
+    /* 4x4 Grid Board */
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 15px;
+      width: 100%;
+      max-width: 600px;
+      aspect-ratio: 1 / 1;
+      margin-bottom: 20px;
+    }
+
+    /* Card 3D Flip classes */
+    .card-wrapper {
+      perspective: 1000px;
+      width: 100%;
+      height: 100%;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.2);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    .card-wrapper:hover .card-inner:not(.flipped):not(.disabled) {
+      transform: translateY(-4px) scale(1.05);
+      box-shadow: 0 0 15px var(--primary-glow);
+    }
+
+    .card-inner.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Card Front */
+    .card-front {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #ffffff;
+      font-family: 'Mitr', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 600;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 0 15px rgba(255, 255, 255, 0.05), 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-wrapper:hover .card-front {
+      border-color: var(--primary);
+    }
+
+    /* Card Back */
+    .card-back {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.9) 100%);
+      transform: rotateY(180deg);
+      border-color: rgba(255, 215, 0, 0.3);
+      padding: 5px;
+    }
+
+    .card-points-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .card-points-val {
+      font-family: 'Mitr', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .card-bonus-val {
+      font-size: 0.75rem;
+      color: var(--secondary);
+      background: rgba(0, 242, 254, 0.15);
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-top: 3px;
+      font-weight: bold;
+      border: 1px solid rgba(0, 242, 254, 0.2);
+    }
+
+    /* Disabled/Greyed Card style */
+    .card-inner.disabled {
+      cursor: default;
+    }
+
+    .card-inner.disabled .card-face {
+      background: rgba(30, 41, 59, 0.4);
+      border-color: rgba(255, 255, 255, 0.05);
+      opacity: 0.4;
+      filter: grayscale(100%);
+      box-shadow: none;
+    }
+
+    .card-inner.disabled .card-points-val {
+      color: #888;
+    }
+
+    /* --- QUESTION MODAL --- */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(3, 7, 18, 0.75);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 100;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      width: 100%;
+      max-width: 600px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(255, 255, 255, 0.15);
+      padding: 30px;
+      transform: scale(0.9);
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .modal-overlay.active .modal-content {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 12px;
+    }
+
+    .modal-title-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .modal-card-num {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .modal-team-turn {
+      font-family: 'Mitr', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .modal-points-badge {
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.15) 0%, rgba(255, 215, 0, 0.03) 100%);
+      border: 1px solid rgba(255, 215, 0, 0.3);
+      padding: 6px 14px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .modal-points-num {
+      font-family: 'Mitr', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .modal-points-lbl {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+    }
+
+    .modal-bonus-banner {
+      width: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 242, 254, 0.15), transparent);
+      border-top: 1px solid rgba(0, 242, 254, 0.2);
+      border-bottom: 1px solid rgba(0, 242, 254, 0.2);
+      padding: 6px 0;
+      color: var(--secondary);
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+      animation: glowPulse 2s infinite ease-in-out;
+    }
+
+    @keyframes glowPulse {
+
+      0%,
+      100% {
+        text-shadow: 0 0 5px rgba(0, 242, 254, 0.3);
+      }
+
+      50% {
+        text-shadow: 0 0 15px rgba(0, 242, 254, 0.8);
+      }
+    }
+
+    .question-text {
+      font-size: 1.4rem;
+      font-weight: 600;
+      line-height: 1.45;
+      margin-bottom: 25px;
+      text-align: left;
+    }
+
+    /* Quiz Choices Layout */
+    .choices-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 25px;
+    }
+
+    .choice-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 14px 20px;
+      color: #fff;
+      font-size: 1.05rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .choice-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.25);
+      transform: translateX(4px);
+    }
+
+    .choice-btn.selected {
+      background: rgba(0, 242, 254, 0.08);
+      border-color: var(--secondary);
+      box-shadow: 0 0 12px var(--secondary-glow);
+    }
+
+    .choice-btn.correct-reveal {
+      background: rgba(46, 204, 113, 0.15) !important;
+      border-color: var(--success) !important;
+      box-shadow: 0 0 15px var(--success-glow) !important;
+      color: #fff !important;
+      font-weight: 600;
+    }
+
+    .choice-letter {
+      font-family: 'Mitr', sans-serif;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      flex-shrink: 0;
+      transition: all 0.25s ease;
+    }
+
+    .choice-btn.selected .choice-letter {
+      background: var(--secondary);
+      color: #0b0f19;
+    }
+
+    .choice-btn.correct-reveal .choice-letter {
+      background: var(--success);
+      color: #0b0f19;
+    }
+
+    /* Modal Action Buttons */
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .modal-actions .btn-full {
+      grid-column: span 2;
+    }
+
+    .btn-modal {
+      font-family: 'Mitr', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      padding: 12px 20px;
+      border-radius: 14px;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-reveal {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+
+    .btn-reveal:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .btn-correct {
+      background: rgba(46, 204, 113, 0.2);
+      border-color: rgba(46, 204, 113, 0.4);
+      color: #2ecc71;
+    }
+
+    .btn-correct:hover {
+      background: var(--success);
+      color: #fff;
+      box-shadow: 0 0 15px var(--success-glow);
+      transform: translateY(-2px);
+    }
+
+    .btn-wrong {
+      background: rgba(231, 76, 60, 0.2);
+      border-color: rgba(231, 76, 60, 0.4);
+      color: #e74c3c;
+    }
+
+    .btn-wrong:hover {
+      background: var(--danger);
+      color: #fff;
+      box-shadow: 0 0 15px var(--danger-glow);
+      transform: translateY(-2px);
+    }
+
+    /* Explanation dialog popup */
+    .explanation-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.95);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 30px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 10;
+      text-align: center;
+    }
+
+    .explanation-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .explanation-title {
+      font-family: 'Mitr', sans-serif;
+      font-size: 1.8rem;
+      color: var(--success);
+      margin-bottom: 15px;
+    }
+
+    .explanation-ans {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 15px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 10px 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: inline-block;
+    }
+
+    .explanation-detail {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin-bottom: 30px;
+      line-height: 1.5;
+      max-width: 450px;
+    }
+
+    /* --- TURN TRANSITION OVERLAY --- */
+    .transition-banner-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(8, 12, 20, 0.7);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 200;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .transition-banner-overlay.active {
+      opacity: 1;
+    }
+
+    .transition-banner {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.95));
+      border: 1.5px solid var(--primary);
+      box-shadow: 0 0 35px var(--primary-glow);
+      border-radius: 24px;
+      padding: 30px 60px;
+      text-align: center;
+      transform: scale(0.7);
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.2);
+    }
+
+    .transition-banner-overlay.active .transition-banner {
+      transform: scale(1);
+    }
+
+    .transition-label {
+      font-size: 1rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 5px;
+    }
+
+    .transition-team-name {
+      font-family: 'Mitr', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .transition-action {
+      font-size: 1.3rem;
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    /* --- WINNER SCREEN --- */
+    .winner-trophy-container {
+      position: relative;
+      margin-bottom: 25px;
+    }
+
+    .trophy-svg {
+      width: 140px;
+      height: 140px;
+      filter: drop-shadow(0 0 25px var(--primary));
+      animation: floatTrophy 4s infinite ease-in-out;
+    }
+
+    @keyframes floatTrophy {
+
+      0%,
+      100% {
+        transform: translateY(0) rotate(0deg);
+      }
+
+      50% {
+        transform: translateY(-10px) rotate(3deg);
+      }
+    }
+
+    .victory-title {
+      font-family: 'Mitr', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      background: linear-gradient(to bottom, #ffffff 20%, #ffd700 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .victory-subtitle {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      margin-bottom: 30px;
+    }
+
+    .results-comparison {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-bottom: 40px;
+      width: 100%;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .result-card {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .result-card.winner-card {
+      background: rgba(255, 215, 0, 0.08);
+      border-color: var(--primary);
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+      transform: scale(1.05);
+    }
+
+    .result-card.team-a-card {
+      border-top: 4px solid var(--team-a-color);
+    }
+
+    .result-card.team-b-card {
+      border-top: 4px solid var(--team-b-color);
+    }
+
+    .result-team-name {
+      font-family: 'Mitr', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .team-a-card .result-team-name {
+      color: var(--team-a-color);
+    }
+
+    .team-b-card .result-team-name {
+      color: var(--team-b-color);
+    }
+
+    .result-score {
+      font-family: 'Mitr', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 600;
+    }
+
+    .result-outcome {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 5px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .result-card.winner-card .result-outcome {
+      color: var(--primary);
+    }
+
+    .result-card:not(.winner-card) .result-outcome {
+      color: var(--text-muted);
+    }
+
+    .outcome-draw {
+      color: var(--secondary) !important;
+    }
+
+    .winner-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .btn-action-small {
+      font-family: 'Mitr', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      padding: 10px 30px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      min-width: 200px;
+    }
+
+    .btn-action-small:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .back-bar {
+      width: 100%;
+      max-width: 800px;
+      display: flex;
+      justify-content: flex-start;
+      margin-bottom: 15px;
+      margin-top: 10px;
+      z-index: 10;
+    }
+
+    .back-bar .btn-action-small {
+      min-width: auto;
+      padding: 8px 20px;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 12px;
+    }
+
+    /* Score particles container */
+    #score-particles-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    .score-particle {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: radial-gradient(circle, #ffe066 30%, #f5b041 80%);
+      border-radius: 50%;
+      box-shadow: 0 0 10px #f39c12, 0 0 20px #f5b041;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: #793f00;
+      font-size: 9px;
+      pointer-events: none;
+      z-index: 1001;
+    }
+
+    /* Responsive grid tweaks */
+    @media (max-width: 600px) {
+      .game-title {
+        font-size: 1.8rem;
+      }
+
+      .game-subtitle {
+        font-size: 0.95rem;
+        margin-bottom: 25px;
+      }
+
+      .btn-glass {
+        font-size: 1.1rem;
+        padding: 12px 36px;
+      }
+
+      .scoreboard-name {
+        font-size: 0.9rem;
+      }
+
+      .scoreboard-score {
+        font-size: 1.6rem;
+      }
+
+      .turn-announcer {
+        font-size: 0.95rem;
+        padding: 6px 16px;
+        margin-bottom: 15px;
+      }
+
+      .game-board {
+        gap: 8px;
+        max-width: 95vw;
+      }
+
+      .card-front {
+        font-size: 1.25rem;
+      }
+
+      .card-points-val {
+        font-size: 1.1rem;
+      }
+
+      .card-bonus-val {
+        font-size: 0.65rem;
+        padding: 1px 4px;
+      }
+
+      .question-text {
+        font-size: 1.15rem;
+        margin-bottom: 15px;
+      }
+
+      .choice-btn {
+        padding: 10px 14px;
+        font-size: 0.9rem;
+        border-radius: 12px;
+      }
+
+      .choice-letter {
+        width: 22px;
+        height: 22px;
+        font-size: 0.85rem;
+      }
+
+      .modal-content {
+        padding: 20px;
+        border-radius: 20px;
+      }
+
+      .btn-modal {
+        font-size: 0.95rem;
+        padding: 10px 14px;
+        border-radius: 10px;
+      }
+
+      .results-comparison {
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .result-score {
+        font-size: 1.8rem;
+      }
+
+      .result-card {
+        padding: 12px;
+      }
+
+      .victory-title {
+        font-size: 1.8rem;
+      }
+
+      .trophy-svg {
+        width: 100px;
+        height: 100px;
+      }
+    }
+
+    /* Landscape adjustments for mobile devices */
+    @media (max-height: 550px) and (orientation: landscape) {
+      .app-container {
+        flex-direction: row;
+        gap: 20px;
+        padding: 10px;
+        height: 100vh;
+        min-height: auto;
+      }
+
+      .glass-panel {
+        padding: 15px;
+        max-width: 400px;
+      }
+
+      .game-header {
+        flex-direction: column;
+        width: 220px;
+        margin-bottom: 0;
+      }
+
+      .back-bar {
+        width: 220px;
+        margin-bottom: 10px;
+        justify-content: center;
+      }
+
+      .scoreboard {
+        width: 100%;
+        padding: 8px 12px;
+      }
+
+      .scoreboard-score {
+        font-size: 1.5rem;
+      }
+
+      .turn-announcer {
+        display: none;
+      }
+
+      .game-board {
+        max-height: 85vh;
+        max-width: 85vh;
+        margin-bottom: 0;
+      }
+
+      .modal-content {
+        max-height: 95vh;
+        overflow-y: auto;
+        padding: 15px;
+      }
+
+      .choices-container {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .question-text {
+        font-size: 1rem;
+        margin-bottom: 12px;
+      }
+
+      .modal-header {
+        margin-bottom: 10px;
+        padding-bottom: 6px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Background Stars particles canvas -->
+  <canvas id="bg-canvas"></canvas>
+  <!-- Fullscreen Confetti canvas -->
+  <canvas id="confetti-canvas"></canvas>
+  <!-- Score particle animation layers -->
+  <div id="score-particles-container"></div>
+
+  <div class="app-container">
+
+    <!-- 1. HOME SCREEN -->
+    <div id="home-screen" class="screen active">
+      <div class="glass-panel">
+        <!-- Styled 3D decorative quill / book logo using SVG -->
+        <svg class="game-logo" viewBox="0 0 100 100">
+          <defs>
+            <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fff176" />
+              <stop offset="100%" stop-color="#f5b041" />
+            </linearGradient>
+            <filter id="logoGlow">
+              <feGaussianBlur stdDeviation="3" result="coloredBlur" />
+              <feMerge>
+                <feMergeNode in="coloredBlur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <circle cx="50" cy="50" r="45" fill="rgba(255, 255, 255, 0.05)" stroke="url(#logoGrad)" stroke-width="2" />
+          <path d="M30 70 C35 50, 45 40, 70 30" stroke="url(#logoGrad)" stroke-width="4" stroke-linecap="round"
+            fill="none" filter="url(#logoGlow)" />
+          <path d="M30 70 C40 68, 55 68, 70 60" stroke="url(#logoGrad)" stroke-width="3" stroke-linecap="round"
+            fill="none" />
+          <path d="M30 70 L38 60 C38 60, 32 58, 30 70 Z" fill="url(#logoGrad)" />
+          <path d="M45 45 C48 35, 58 25, 75 25 C75 25, 65 38, 55 42 Z" fill="url(#logoGrad)" />
+        </svg>
+        <h1 class="game-title">เปิดป้ายท้าชิง<br>กวีเอกสุนทรภู่</h1>
+        <p class="game-subtitle">เกมตอบคำถามผจญภัยวรรณคดี 2 ทีม</p>
+        <button id="btn-start" class="btn-glass">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          เริ่มเกม
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. GAME PLAY SCREEN -->
+    <div id="game-screen" class="screen">
+      <!-- Back Button Bar -->
+      <div class="back-bar">
+        <button id="btn-back-to-home" class="btn-action-small">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          กลับหน้าแรก
+        </button>
+      </div>
+
+      <!-- Scores Header -->
+      <div class="game-header">
+        <div id="score-team-a" class="scoreboard team-a">
+          <div class="scoreboard-name">
+            <span class="team-dot"
+              style="display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--team-a-color);"></span>
+            ทีม A
+          </div>
+          <div class="scoreboard-score" id="val-score-a">0</div>
+        </div>
+
+        <div id="score-team-b" class="scoreboard team-b">
+          <div class="scoreboard-name">
+            <span class="team-dot"
+              style="display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--team-b-color);"></span>
+            ทีม B
+          </div>
+          <div class="scoreboard-score" id="val-score-b">0</div>
+        </div>
+      </div>
+
+      <!-- Turn Notice Banner -->
+      <div class="turn-announcer" id="turn-display"></div>
+
+      <!-- 4x4 Cards Board -->
+      <div class="game-board" id="board-grid">
+        <!-- 16 Cards will be generated by JS -->
+      </div>
+    </div>
+
+    <!-- 3. WINNER SCREEN -->
+    <div id="winner-screen" class="screen">
+      <div class="glass-panel">
+        <div class="winner-trophy-container">
+          <!-- Premium Gold Trophy SVG -->
+          <svg class="trophy-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M50 82C50 82 68 82 72 82C74 82 76 80 76 78C76 76 74 74 72 74H28C26 74 24 76 24 78C24 80 26 82 28 82C32 82 50 82 50 82Z"
+              fill="url(#trophyGold)" />
+            <path d="M50 74V58M42 58H58" stroke="url(#trophyGold)" stroke-width="6" stroke-linecap="round" />
+            <path
+              d="M50 18C33.43 18 20 30.54 20 46C20 54.2 24.3 61.2 31 65.5V67C31 68.7 32.3 70 34 70H66C67.7 70 69 68.7 69 67V65.5C75.7 61.2 80 54.2 80 46C80 30.54 66.57 18 50 18Z"
+              fill="url(#trophyGold)" />
+            <path d="M20 34C14 34 10 38 10 44C10 50 14 54 20 54" stroke="url(#trophyGold)" stroke-width="5"
+              stroke-linecap="round" />
+            <path d="M80 34C86 34 90 38 90 44C90 50 86 54 80 54" stroke="url(#trophyGold)" stroke-width="5"
+              stroke-linecap="round" />
+            <defs>
+              <linearGradient id="trophyGold" x1="0" y1="18" x2="100" y2="82" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fff176" />
+                <stop offset="30%" stop-color="#fdd835" />
+                <stop offset="70%" stop-color="#f5b041" />
+                <stop offset="100%" stop-color="#d35400" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <h1 class="victory-title" id="win-headline">ชัยชนะกวีเอก!</h1>
+        <p class="victory-subtitle" id="win-announcement">ยินดีด้วยกับชัยชนะในศึกตอบคำถามครี้งนี้</p>
+
+        <!-- Scoreboard Comparison cards -->
+        <div class="results-comparison">
+          <div class="result-card team-a-card" id="win-card-a">
+            <div class="result-team-name">ทีม A</div>
+            <div class="result-score" id="win-score-a">0</div>
+            <div class="result-outcome" id="win-outcome-a">ผู้ชนะ</div>
+          </div>
+
+          <div class="result-card team-b-card" id="win-card-b">
+            <div class="result-team-name">ทีม B</div>
+            <div class="result-score" id="win-score-b">0</div>
+            <div class="result-outcome" id="win-outcome-b">ผู้ชนะ</div>
+          </div>
+        </div>
+
+        <div class="winner-actions">
+          <button id="btn-restart" class="btn-glass" style="font-size:1.2rem; padding:10px 40px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" />
+            </svg>
+            เล่นอีกครั้ง
+          </button>
+          <button id="btn-home" class="btn-action-small">กลับหน้าแรก</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 4. QUESTION MODAL -->
+  <div class="modal-overlay" id="quiz-modal">
+    <div class="modal-content">
+
+      <!-- Top banner for header info -->
+      <div class="modal-header">
+        <div class="modal-title-left">
+          <div class="modal-card-num" id="modal-lbl-card">แผ่นป้ายที่ X</div>
+          <div class="modal-team-turn" id="modal-lbl-team">ตาของ ทีม X</div>
+        </div>
+        <div class="modal-points-badge">
+          <div class="modal-points-num" id="modal-val-points">50</div>
+          <div class="modal-points-lbl">คะแนน</div>
+        </div>
+      </div>
+
+      <!-- Bonus description if any -->
+      <div class="modal-bonus-banner" id="modal-bonus-display" style="display:none;"></div>
+
+      <!-- Question Text -->
+      <div class="question-text" id="modal-val-question">คำถามแสดงตรงนี้...</div>
+
+      <!-- Option Choices -->
+      <div class="choices-container" id="choices-list">
+        <!-- 4 choices generated dynamically -->
+      </div>
+
+      <!-- Action buttons -->
+      <div class="modal-actions">
+        <button id="btn-reveal" class="btn-modal btn-reveal btn-full">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" />
+          </svg>
+          ดูเฉลย
+        </button>
+        <button id="btn-correct" class="btn-modal btn-correct">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+          </svg>
+          ตอบถูก
+        </button>
+        <button id="btn-wrong" class="btn-modal btn-wrong">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+          </svg>
+          ตอบผิด
+        </button>
+      </div>
+
+      <!-- Interactive Answer & Explanation Popup Overlay inside Modal -->
+      <div class="explanation-overlay" id="explanation-box">
+        <h3 class="explanation-title">เฉลยคำตอบ</h3>
+        <div class="explanation-ans" id="explanation-correct-ans">เฉลย: ข. สุนทรภู่</div>
+        <p class="explanation-detail" id="explanation-text-detail">
+          รายละเอียดและข้อมูลเฉลยเพื่อเป็นความรู้เพิ่มให้กับนักเรียน</p>
+        <button id="btn-close-explanation" class="btn-glass"
+          style="font-size:1.1rem; padding:8px 30px;">กลับสู่เกม</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 5. TRANSITION OVERLAY -->
+  <div class="transition-banner-overlay" id="transition-overlay">
+    <div class="transition-banner">
+      <div class="transition-label">ผลัดรอบการเล่น</div>
+      <div class="transition-team-name" id="transition-team-text">ทีม A</div>
+      <div class="transition-action">ส่งสิทธิ์ให้ทีมถัดไป!</div>
+    </div>
+  </div>
+
+  <!-- JavaScript Code -->
+  <script>
+    // --- DATABASE: 16 QUESTIONS ---
+    const quizDatabase = [
+      {
+        q: "ผู้แต่งเรื่องพระอภัยมณีคือใคร",
+        a: ["ก. รัชกาลที่ 2", "ข. สุนทรภู่", "ค. รัชกาลที่ 6", "ง. พระยาศรีสุนทรโวหาร"],
+        correct: 1, // ข
+        detail: "สุนทรภู่เริ่มแต่งวรรณคดีเรื่องพระอภัยมณีขึ้นในสมัยรัชกาลที่ 3 โดยถือเป็นวรรณคดีชิ้นเอกที่มีชื่อเสียงมากที่สุด"
+      },
+      {
+        q: "พระอภัยมณีมีความสามารถพิเศษด้านใด",
+        a: ["ก. ยิงธนู", "ข. ขี่ม้า", "ค. เป่าปี่", "ง. ฟันดาบ"],
+        correct: 2, // ค
+        detail: "พระอภัยมณีและศรีสุวรรณออกเดินทางเพื่อศึกษาวิชาความรู้ โดยพระอภัยมณีเลือกศึกษาวิชาการเป่าปี่จนเชี่ยวชาญ"
+      },
+      {
+        q: "ปี่ของพระอภัยมณีมีอานุภาพอย่างไร",
+        a: ["ก. เรียกฝนได้", "ข. ทำให้ผู้ฟังหลับหรือตายได้", "ค. ทำให้หายป่วย", "ง. ทำให้บินได้"],
+        correct: 1, // ข
+        detail: "เพลงปี่ของพระอภัยมณีมีคุณสมบัติพิเศษ สามารถสะกดคนฟังให้เคลิบเคลิ้มหลับใหล หรือส่งเสียงหวีดจนขาดใจตายได้"
+      },
+      {
+        q: "นางผีเสื้อสมุทรอาศัยอยู่ที่ใด",
+        a: ["ก. ป่าใหญ่", "ข. ถ้ำกลางทะเล", "ค. วังใต้ดิน", "ง. ยอดเขา"],
+        correct: 1, // ข
+        detail: "นางผีเสื้อสมุทรซึ่งเป็นยักษ์ อาศัยอยู่ในถ้ำแก้วขนาดใหญ่ที่ซ่อนอยู่กลางมหาสมุทร"
+      },
+      {
+        q: "ใครเป็นบุตรของพระอภัยมณีกับนางผีเสื้อสมุทร",
+        a: ["ก. สุดสาคร", "ข. สินสมุทร", "ค. อภัยนุราช", "ง. ศรีสุวรรณ"],
+        correct: 1, // ข
+        detail: "สินสมุทรเป็นลูกชายคนโตของพระอภัยมณี เกิดจากนางผีเสื้อสมุทร มีใบหน้าหล่อเหลาเหมือนพ่อแต่มีดวงตาสีแดงและมีกำลังดังยักษ์"
+      },
+      {
+        q: "ผู้ที่ช่วยพระอภัยมณีหนีจากนางผีเสื้อสมุทรคือใคร",
+        a: ["ก. นางละเวง", "ข. นางสุวรรณมาลี", "ค. นางเงือก", "ง. พระฤาษี"],
+        correct: 2, // ค
+        detail: "ครอบครัวเงือกพ่อแม่ลูกอาสาพ่วงหลังพาพระอภัยมณีและสินสมุทรหนีล่องเรือข้ามทะเลไปยังเกาะแก้วพิสดาร"
+      },
+      {
+        q: "สุดสาครเป็นบุตรของใคร",
+        a: ["ก. พระอภัยมณีกับนางสุวรรณมาลี", "ข. พระอภัยมณีกับนางเงือก", "ค. สินสมุทรกับนางเงือก", "ง. ศรีสุวรรณกับนางละเวง"],
+        correct: 1, // ข
+        detail: "สุดสาครเป็นบุตรที่ถือกำเนิดขึ้นภายหลังที่พระอภัยมณีอาศัยอยู่บนเกาะแก้วพิสดารกับนางเงือกที่ช่วยชีวิตเขา"
+      },
+      {
+        q: "พาหนะคู่ใจของสุดสาครคืออะไร",
+        a: ["ก. ม้าสีหมอก", "ข. ม้านิลมังกร", "ค. ม้าบิน", "ง. ม้าทองคำ"],
+        correct: 1, // ข
+        detail: "ม้านิลมังกร เป็นสัตว์ประหลาดที่เกิดจากการผสมของม้ากับมังกร ร่างกายสีดำเขม่า แข็งแรง และวิ่งบนน้ำได้"
+      },
+      {
+        q: "ใครเป็นผู้เลี้ยงดูสุดสาครในวัยเด็ก",
+        a: ["ก. นางเงือก", "ข. พระอภัยมณี", "ค. พระฤาษี", "ง. นางละเวง"],
+        correct: 2, // ค
+        detail: "พระฤาษีแห่งเกาะแก้วพิสดารคอยชุบเลี้ยง อบรมสั่งสอนหนังสือ และสอนวิชาอาคมต่างๆ ให้กับสุดสาครตั้งแต่ยังเล็ก"
+      },
+      {
+        q: "พระอภัยมณีมีพี่ชายชื่อว่าอะไร",
+        a: ["ก. ศรีสุวรรณ", "ข. สินสมุทร", "ค. สุดสาคร", "ง. อุศเรน"],
+        correct: 0, // ก
+        detail: "ในวรรณคดี ศรีสุวรรณเป็นอนุชา (น้องชาย) ของพระอภัยมณีที่ตามเสด็จไปด้วยกันเพื่อศึกษาวิชาอาคมกระบี่กระบอง"
+      },
+      {
+        q: "นางละเวงเป็นกษัตริย์แห่งเมืองใด",
+        a: ["ก. เมืองผลึก", "ข. เมืองรมจักร", "ค. เมืองลังกา", "ง. เมืองการะเวก"],
+        correct: 3, // ง (ตามโจทย์ระบุเฉลย ง. เมืองการะเวก)
+        detail: "โจทย์ประถมระบุว่านางละเวงเป็นกษัตริย์แห่งเมืองการะเวก (ตามข้อมูลเนื้อเรื่องหลักคือเมืองลังกา)"
+      },
+      {
+        q: "เหตุใดพระอภัยมณีจึงถูกพระราชบิดาขับออกจากเมือง",
+        a: ["ก. ไม่ยอมแต่งงาน", "ข. เรียนวิชาที่ไม่เป็นประโยชน์ต่อการปกครอง", "ค. ทำสงครามแพ้", "ง. หนีออกจากวัง"],
+        correct: 1, // ข
+        detail: "ท้าวสุทัศน์พระราชบิดาโกรธที่ลูกชายทั้งสองเลือกเรียนดนตรีปี่และเรียนกระบี่กระบอง มองว่าเป็นวิชาของพ่อค้าและคนสามัญ ไม่เหมาะแก่การปกครองเมือง"
+      },
+      {
+        q: "สินสมุทรมีลักษณะเด่นอย่างไร",
+        a: ["ก. ฉลาดเฉลียว", "ข. มีพละกำลังมาก", "ค. พูดเก่ง", "ง. ว่ายน้ำไม่ได้"],
+        correct: 1, // ข
+        detail: "สินสมุทรมีร่างกายแข็งแกร่งดั่งยักษ์ สามารถยกหินยักษ์ ดำน้ำได้นาน และสามารถต่อสู้เอาชนะสัตว์ร้ายกลางมหาสมุทรได้"
+      },
+      {
+        q: "พระอภัยมณีเป็นวรรณคดีประเภทใด",
+        a: ["ก. นิทานคำกลอน", "ข. บทละคร", "ค. โคลงสี่สุภาพ", "ง. ลิลิต"],
+        correct: 0, // ก
+        detail: "พระอภัยมณีถูกแต่งด้วยคำประพันธ์ชนิด 'กลอนสุภาพ' หรือ 'กลอนแปด' จัดอยู่ในรูปแบบของนิทานคำกลอนกวี"
+      },
+      {
+        q: "ข้อใดเป็นข้อคิดสำคัญจากเรื่องพระอภัยมณี",
+        a: ["ก. ความซื่อสัตย์และการใช้สติปัญญา", "ข. การสะสมทรัพย์สิน", "ค. การแข่งขันทางการค้า", "ง. การเดินทางท่องเที่ยว"],
+        correct: 0, // ก
+        detail: "วรรณคดีมุ่งเน้นการสอนสติ การแก้ปัญหาด้วยสติปัญญาและความรู้ความสามารถ เช่น การใช้ปี่ระงับศึกสงคราม"
+      },
+      {
+        q: "สุดสาครได้รับสิ่งใดจากพระฤาษีเพื่อใช้เป็นอาวุธในการเดินทาง",
+        a: ["ก. ปี่วิเศษ", "ข. ไม้เท้าวิเศษ", "ค. พระขรรค์ศักดิ์สิทธิ์", "ง. ปืนไฟ"],
+        correct: 1, // ข
+        detail: "พระฤาษีเกาะแก้วพิสดารมอบไม้เท้ากายสิทธิ์ที่มีคุณสมบัติปราบผีสางเทวดาและสิ่งชั่วร้ายเพื่อปกป้องสุดสาครยามภัยมา"
+      }
+    ];
+
+    // --- GAME STATE VARIABLES ---
+    let teamScores = { A: 0, B: 0 };
+    let currentTeam = 'A'; // Will be randomized at start
+    let cardsState = Array(16).fill(false); // true if card opened
+    let activeCardIndex = -1;
+    let selectedChoiceIndex = -1;
+    let cardPoints = 0;
+    let cardBonus = null; // null or bonus object
+    let questionsOrder = []; // Shuffled list of question indices to match 1-16 cards
+
+    // --- WEB AUDIO API SYNTHESIZER ---
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playTone(freq, type, duration, delay = 0) {
+      if (!audioCtx) return;
+      setTimeout(() => {
+        try {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+          gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {
+          console.warn("Audio Context blocked or failed:", e);
+        }
+      }, delay * 1000);
+    }
+
+    // Dynamic Sound Effects Library
+    const sounds = {
+      click: () => {
+        playTone(600, 'sine', 0.08);
+      },
+      flip: () => {
+        initAudio();
+        playTone(300, 'triangle', 0.15);
+        playTone(450, 'triangle', 0.15, 0.06);
+      },
+      correct: () => {
+        initAudio();
+        // Bright arpeggio chime
+        playTone(523.25, 'sine', 0.12); // C5
+        playTone(659.25, 'sine', 0.12, 0.08); // E5
+        playTone(783.99, 'sine', 0.12, 0.16); // G5
+        playTone(1046.50, 'sine', 0.25, 0.24); // C6
+      },
+      wrong: () => {
+        initAudio();
+        // Negative buzzer
+        playTone(180, 'sawtooth', 0.2);
+        playTone(130, 'sawtooth', 0.3, 0.12);
+      },
+      bonus: () => {
+        initAudio();
+        // Magical upward sweep
+        for (let i = 0; i < 8; i++) {
+          playTone(400 + (i * 120), 'sine', 0.1, i * 0.05);
+        }
+      },
+      turn: () => {
+        initAudio();
+        playTone(380, 'triangle', 0.15);
+        playTone(380, 'triangle', 0.15, 0.12);
+      },
+      win: () => {
+        initAudio();
+        // Victory fanfare
+        const notes = [523, 523, 523, 523, 659, 587, 659, 784, 1046];
+        const timing = [0, 0.1, 0.2, 0.3, 0.45, 0.55, 0.65, 0.75, 0.95];
+        const lengths = [0.08, 0.08, 0.08, 0.12, 0.1, 0.1, 0.1, 0.18, 0.6];
+        notes.forEach((note, index) => {
+          playTone(note, 'sine', lengths[index], timing[index]);
+        });
+      }
+    };
+
+    // --- BACKGROUND DECORATION ENGINE (CANVAS STAR PARTICLES) ---
+    const bgCanvas = document.getElementById('bg-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let stars = [];
+
+    function resizeBgCanvas() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+      initStars();
+    }
+
+    function initStars() {
+      stars = [];
+      const numStars = Math.floor((bgCanvas.width * bgCanvas.height) / 18000);
+      for (let i = 0; i < numStars; i++) {
+        stars.push({
+          x: Math.random() * bgCanvas.width,
+          y: Math.random() * bgCanvas.height,
+          radius: Math.random() * 1.5 + 0.5,
+          color: `rgba(255, 255, 255, ${Math.random() * 0.6 + 0.2})`,
+          speed: Math.random() * 0.2 + 0.05,
+          osc: Math.random() * Math.PI
+        });
+      }
+    }
+
+    function animateStars() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      stars.forEach(star => {
+        star.osc += 0.015;
+        const pulseOpacity = (Math.sin(star.osc) + 1) / 2;
+        bgCtx.beginPath();
+        bgCtx.arc(star.x, star.y, star.radius + pulseOpacity * 0.5, 0, Math.PI * 2);
+        bgCtx.fillStyle = star.color.replace(/[\d.]+\)$/g, `${(0.2 + pulseOpacity * 0.5).toFixed(2)})`);
+        bgCtx.fill();
+
+        // Drift particles slowly upwards
+        star.y -= star.speed;
+        if (star.y < 0) {
+          star.y = bgCanvas.height;
+          star.x = Math.random() * bgCanvas.width;
+        }
+      });
+      requestAnimationFrame(animateStars);
+    }
+
+    window.addEventListener('resize', resizeBgCanvas);
+    resizeBgCanvas();
+    animateStars();
+
+    // --- HTML5 CANVAS CONFETTI ENGINE ---
+    const confCanvas = document.getElementById('confetti-canvas');
+    const confCtx = confCanvas.getContext('2d');
+    let confettiArray = [];
+    let confettiActive = false;
+
+    function resizeConfetti() {
+      confCanvas.width = window.innerWidth;
+      confCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+
+    class ConfettiPiece {
+      constructor() {
+        this.x = Math.random() * confCanvas.width;
+        this.y = Math.random() * -100 - 20;
+        this.size = Math.random() * 8 + 6;
+        this.color = ['#f1c40f', '#e74c3c', '#3498db', '#2ecc71', '#9b59b6', '#e67e22', '#1abc9c', '#f39c12'][Math.floor(Math.random() * 8)];
+        this.speedY = Math.random() * 3 + 2;
+        this.speedX = Math.random() * 2 - 1;
+        this.rot = Math.random() * 360;
+        this.rotSpeed = Math.random() * 4 - 2;
+      }
+      update() {
+        this.y += this.speedY;
+        this.x += this.speedX + Math.sin(this.y / 30) * 0.5;
+        this.rot += this.rotSpeed;
+        if (this.y > confCanvas.height) {
+          this.y = -20;
+          this.x = Math.random() * confCanvas.width;
+        }
+      }
+      draw() {
+        confCtx.save();
+        confCtx.translate(this.x, this.y);
+        confCtx.rotate((this.rot * Math.PI) / 180);
+        confCtx.fillStyle = this.color;
+        // Draw little rectangles
+        confCtx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+        confCtx.restore();
+      }
+    }
+
+    function initConfetti() {
+      confettiArray = [];
+      for (let i = 0; i < 150; i++) {
+        confettiArray.push(new ConfettiPiece());
+      }
+    }
+
+    function loopConfetti() {
+      if (!confettiActive) return;
+      confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+      confettiArray.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(loopConfetti);
+    }
+
+    function startConfetti() {
+      resizeConfetti();
+      initConfetti();
+      confettiActive = true;
+      confCanvas.style.display = 'block';
+      loopConfetti();
+    }
+
+    function stopConfetti() {
+      confettiActive = false;
+      confCanvas.style.display = 'none';
+    }
+
+
+    // --- GAME ENGINE LOGIC ---
+
+    // Elements
+    const screenHome = document.getElementById('home-screen');
+    const screenGame = document.getElementById('game-screen');
+    const screenWinner = document.getElementById('winner-screen');
+    const btnStart = document.getElementById('btn-start');
+    const btnRestart = document.getElementById('btn-restart');
+    const btnHome = document.getElementById('btn-home');
+    const btnBackToHome = document.getElementById('btn-back-to-home');
+    const boardGrid = document.getElementById('board-grid');
+
+    const labelScoreA = document.getElementById('val-score-a');
+    const labelScoreB = document.getElementById('val-score-b');
+    const scoreboardA = document.getElementById('score-team-a');
+    const scoreboardB = document.getElementById('score-team-b');
+    const turnDisplay = document.getElementById('turn-display');
+
+    // Modal elements
+    const quizModal = document.getElementById('quiz-modal');
+    const modalLblCard = document.getElementById('modal-lbl-card');
+    const modalLblTeam = document.getElementById('modal-lbl-team');
+    const modalValPoints = document.getElementById('modal-val-points');
+    const modalValQuestion = document.getElementById('modal-val-question');
+    const choicesList = document.getElementById('choices-list');
+    const modalBonusDisplay = document.getElementById('modal-bonus-display');
+
+    const btnReveal = document.getElementById('btn-reveal');
+    const btnCorrect = document.getElementById('btn-correct');
+    const btnWrong = document.getElementById('btn-wrong');
+
+    // Explanation Popup Inside Modal
+    const explanationBox = document.getElementById('explanation-box');
+    const expCorrectAns = document.getElementById('explanation-correct-ans');
+    const expTextDetail = document.getElementById('explanation-text-detail');
+    const btnCloseExplanation = document.getElementById('btn-close-explanation');
+
+    // Transition overlay elements
+    const transitionOverlay = document.getElementById('transition-overlay');
+    const transitionTeamText = document.getElementById('transition-team-text');
+
+    // Start Game flow
+    btnStart.addEventListener('click', () => {
+      sounds.click();
+      initAudio();
+      setupGame();
+      switchScreen(screenHome, screenGame);
+    });
+
+    btnHome.addEventListener('click', () => {
+      sounds.click();
+      stopConfetti();
+      switchScreen(screenWinner, screenHome);
+    });
+
+    btnBackToHome.addEventListener('click', () => {
+      sounds.click();
+      if (confirm("คุณต้องการย้อนกลับไปหน้าแรกใช่หรือไม่? (คะแนนและความคืบหน้าของเกมปัจจุบันจะสูญหาย)")) {
+        switchScreen(screenGame, screenHome);
+      }
+    });
+
+    btnRestart.addEventListener('click', () => {
+      sounds.click();
+      stopConfetti();
+      setupGame();
+      switchScreen(screenWinner, screenGame);
+    });
+
+    function switchScreen(from, to) {
+      from.classList.remove('active');
+      setTimeout(() => {
+        from.style.display = 'none';
+        to.style.display = 'flex';
+        setTimeout(() => {
+          to.classList.add('active');
+        }, 50);
+      }, 500);
+    }
+
+    // Initializer
+    function setupGame() {
+      teamScores = { A: 0, B: 0 };
+      cardsState = Array(16).fill(false);
+
+      // Update UI Scores
+      labelScoreA.textContent = "0";
+      labelScoreB.textContent = "0";
+
+      // Select random starting team
+      currentTeam = Math.random() < 0.5 ? 'A' : 'B';
+      updateActiveTeamScoreboard();
+
+      // Shuffle question mapping
+      questionsOrder = [...Array(16).keys()];
+      for (let i = questionsOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [questionsOrder[i], questionsOrder[j]] = [questionsOrder[j], questionsOrder[i]];
+      }
+
+      // Generate the board HTML
+      boardGrid.innerHTML = '';
+      for (let i = 0; i < 16; i++) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'card-wrapper';
+        wrapper.setAttribute('data-index', i);
+
+        // Precompute points & bonus for this card
+        const cardPointsTable = [10, 20, 30, 40, 50, 100];
+        const points = cardPointsTable[Math.floor(Math.random() * cardPointsTable.length)];
+
+        let bonus = null;
+        if (Math.random() < 0.2) { // 20% Chance
+          const bonusTypes = [
+            { type: 'x2', label: 'โบนัส x2', text: 'โบนัสคะแนนคูณสอง!' },
+            { type: 'plus50', label: 'โบนัส +50', text: 'โบนัสบวกเพิ่ม 50 คะแนน!' },
+            { type: 'plus100', label: 'โบนัส +100', text: 'โบนัสบวกเพิ่ม 100 คะแนน!' },
+            { type: 'steal', label: 'โบนัสขโมยแต้ม', text: 'โบนัสขโมยแต้ม 50 คะแนน!' },
+            { type: 'free', label: 'สิทธิ์ตอบฟรี', text: 'สิทธิ์ตอบฟรี! รับคะแนนข้อนี้ทันทีโดยไม่ต้องตอบคำถาม' }
+          ];
+          bonus = bonusTypes[Math.floor(Math.random() * bonusTypes.length)];
+        }
+
+        wrapper.dataset.points = points;
+        wrapper.dataset.bonus = bonus ? JSON.stringify(bonus) : '';
+
+        wrapper.innerHTML = `
+          <div class="card-inner" id="card-${i}">
+            <div class="card-face card-front">
+              <span>${i + 1}</span>
+            </div>
+            <div class="card-face card-back">
+              <div class="card-points-label">คะแนน</div>
+              <div class="card-points-val">${points}</div>
+              ${bonus ? `<div class="card-bonus-val">${bonus.label}</div>` : ''}
+            </div>
+          </div>
+        `;
+
+        wrapper.addEventListener('click', () => onCardClicked(i, wrapper));
+        boardGrid.appendChild(wrapper);
+      }
+
+      updateTurnAnnouncement();
+    }
+
+    function updateActiveTeamScoreboard() {
+      if (currentTeam === 'A') {
+        scoreboardA.classList.add('active-turn');
+        scoreboardB.classList.remove('active-turn');
+      } else {
+        scoreboardB.classList.add('active-turn');
+        scoreboardA.classList.remove('active-turn');
+      }
+    }
+
+    function updateTurnAnnouncement() {
+      const teamLabel = currentTeam === 'A' ? 'ทีม A' : 'ทีม B';
+      const color = currentTeam === 'A' ? 'var(--team-a-color)' : 'var(--team-b-color)';
+      turnDisplay.innerHTML = `ตาของ: <span style="color:${color}; font-weight:800;">${teamLabel}</span>`;
+    }
+
+    // Card Interaction
+    function onCardClicked(idx, element) {
+      if (cardsState[idx]) return; // Already clicked
+
+      sounds.flip();
+      cardsState[idx] = true;
+      activeCardIndex = idx;
+
+      // Read Card values
+      cardPoints = parseInt(element.dataset.points);
+      const bonusStr = element.dataset.bonus;
+      cardBonus = bonusStr ? JSON.parse(bonusStr) : null;
+
+      // Animate 3D Flip
+      const cardInner = document.getElementById(`card-${idx}`);
+      cardInner.classList.add('flipped');
+
+      // Wait for flip animation, then open question Modal
+      setTimeout(() => {
+        openQuestionModal(idx);
+      }, 750);
+    }
+
+    function openQuestionModal(idx) {
+      // Setup text values
+      modalLblCard.textContent = `แผ่นป้ายที่ ${idx + 1}`;
+      const teamLabel = currentTeam === 'A' ? 'ทีม A' : 'ทีม B';
+      const teamColor = currentTeam === 'A' ? 'var(--team-a-color)' : 'var(--team-b-color)';
+      modalLblTeam.innerHTML = `ตาของ <span style="color:${teamColor};">${teamLabel}</span>`;
+      modalValPoints.textContent = cardPoints;
+
+      // Setup Bonus Banner
+      if (cardBonus) {
+        sounds.bonus();
+        modalBonusDisplay.style.display = 'block';
+        modalBonusDisplay.textContent = cardBonus.text;
+      } else {
+        modalBonusDisplay.style.display = 'none';
+      }
+
+      // Fetch Question index
+      const dbIdx = questionsOrder[idx];
+      const quizItem = quizDatabase[dbIdx];
+
+      modalValQuestion.textContent = quizItem.q;
+
+      // Render Choices ก, ข, ค, ง
+      choicesList.innerHTML = '';
+      selectedChoiceIndex = -1;
+
+      const letters = ['ก.', 'ข.', 'ค.', 'ง.'];
+      quizItem.a.forEach((choice, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.innerHTML = `<span class="choice-letter">${letters[index]}</span> <span class="choice-text">${choice}</span>`;
+        btn.addEventListener('click', () => {
+          sounds.click();
+          // Remove selected class from others
+          Array.from(choicesList.children).forEach(child => child.classList.remove('selected'));
+          // Set active selection
+          btn.classList.add('selected');
+          selectedChoiceIndex = index;
+        });
+        choicesList.appendChild(btn);
+      });
+
+      // Special Check for "Free Pass" (ตอบฟรี) Bonus
+      if (cardBonus && cardBonus.type === 'free') {
+        btnReveal.style.display = 'none';
+        btnWrong.style.display = 'none';
+        btnCorrect.style.width = '100%';
+        btnCorrect.style.gridColumn = 'span 2';
+        btnCorrect.textContent = "รับคะแนนฟรีทันที!";
+      } else {
+        btnReveal.style.display = 'inline-flex';
+        btnWrong.style.display = 'inline-flex';
+        btnCorrect.style.width = 'auto';
+        btnCorrect.style.gridColumn = 'auto';
+        btnCorrect.innerHTML = `
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+          </svg>
+          ตอบถูก
+        `;
+      }
+
+      // Show Modal
+      quizModal.classList.add('active');
+    }
+
+    // Reveal Correct Answer
+    btnReveal.addEventListener('click', () => {
+      sounds.click();
+      const dbIdx = questionsOrder[activeCardIndex];
+      const quizItem = quizDatabase[dbIdx];
+      const letters = ['ก', 'ข', 'ค', 'ง'];
+
+      // Highlight the correct choice button
+      const correctIndex = quizItem.correct;
+      const children = Array.from(choicesList.children);
+      if (children[correctIndex]) {
+        children[correctIndex].classList.add('correct-reveal');
+      }
+
+      // Setup Explanation Dialog inside Modal
+      expCorrectAns.textContent = `เฉลย: ${quizItem.a[correctIndex]}`;
+      expTextDetail.textContent = quizItem.detail;
+
+      explanationBox.classList.add('active');
+    });
+
+    btnCloseExplanation.addEventListener('click', () => {
+      sounds.click();
+      explanationBox.classList.remove('active');
+    });
+
+    // Award score points & animate flying tokens
+    btnCorrect.addEventListener('click', () => {
+      explanationBox.classList.remove('active');
+      quizModal.classList.remove('active');
+
+      let pointsToAward = cardPoints;
+
+      // Handle custom bonuses
+      if (cardBonus) {
+        if (cardBonus.type === 'x2') {
+          pointsToAward = cardPoints * 2;
+        } else if (cardBonus.type === 'plus50') {
+          pointsToAward = cardPoints + 50;
+        } else if (cardBonus.type === 'plus100') {
+          pointsToAward = cardPoints + 100;
+        } else if (cardBonus.type === 'steal') {
+          // Steal points from opposite team
+          const opposingTeam = currentTeam === 'A' ? 'B' : 'A';
+          const stolenAmount = Math.min(teamScores[opposingTeam], 50);
+          teamScores[opposingTeam] -= stolenAmount;
+          pointsToAward = cardPoints + stolenAmount;
+
+          // Refresh opposing team score layout
+          document.getElementById(`val-score-${opposingTeam.toLowerCase()}`).textContent = teamScores[opposingTeam];
+        }
+      }
+
+      // Play chime
+      sounds.correct();
+
+      // Trigger particle flying animation
+      const cardRect = document.querySelector(`.card-wrapper[data-index="${activeCardIndex}"]`).getBoundingClientRect();
+      const scoreBadgeRect = document.getElementById(`score-team-${currentTeam.toLowerCase()}`).getBoundingClientRect();
+
+      triggerFlyingScoreParticles(cardRect, scoreBadgeRect, pointsToAward, currentTeam);
+
+      // Disable card permanently
+      const cardInner = document.getElementById(`card-${activeCardIndex}`);
+      cardInner.classList.add('disabled');
+
+      // Check for Game Over / Next Turn
+      setTimeout(() => {
+        checkGameStatusAndSwitch();
+      }, 1200);
+    });
+
+    // Incorrect Answer
+    btnWrong.addEventListener('click', () => {
+      explanationBox.classList.remove('active');
+      quizModal.classList.remove('active');
+
+      sounds.wrong();
+
+      // Disable card permanently
+      const cardInner = document.getElementById(`card-${activeCardIndex}`);
+      cardInner.classList.add('disabled');
+
+      checkGameStatusAndSwitch();
+    });
+
+    // Flying Score Animation
+    function triggerFlyingScoreParticles(startRect, endRect, points, team) {
+      const container = document.getElementById('score-particles-container');
+      const startX = startRect.left + startRect.width / 2;
+      const startY = startRect.top + startRect.height / 2;
+      const endX = endRect.left + endRect.width / 2;
+      const endY = endRect.top + endRect.height / 2;
+
+      const numParticles = 8;
+      const pointsPerParticle = Math.ceil(points / numParticles);
+
+      for (let i = 0; i < numParticles; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'score-particle';
+        particle.textContent = `+${pointsPerParticle}`;
+        particle.style.left = `${startX}px`;
+        particle.style.top = `${startY}px`;
+
+        container.appendChild(particle);
+
+        // Random mid-way control points for quadratic bezier trajectory
+        const midX = (startX + endX) / 2 + (Math.random() * 150 - 75);
+        const midY = (startY + endY) / 2 - (Math.random() * 100 + 50);
+
+        let progress = 0;
+        const speed = 0.02 + Math.random() * 0.015;
+        const delay = i * 60; // stagger
+
+        setTimeout(() => {
+          const anim = setInterval(() => {
+            progress += speed;
+            if (progress >= 1) {
+              clearInterval(anim);
+              particle.remove();
+
+              // When the last particle hits, update the score display with a bumper swell
+              if (i === numParticles - 1) {
+                teamScores[team] += points;
+                const scoreLabel = document.getElementById(`val-score-${team.toLowerCase()}`);
+                scoreLabel.textContent = teamScores[team];
+
+                const scoreContainer = document.getElementById(`score-team-${team.toLowerCase()}`);
+                scoreContainer.style.transform = 'scale(1.2)';
+                setTimeout(() => {
+                  scoreContainer.style.transform = 'scale(1)';
+                }, 150);
+              }
+            } else {
+              // Quadratic bezier curve calculation
+              const x = (1 - progress) * (1 - progress) * startX + 2 * (1 - progress) * progress * midX + progress * progress * endX;
+              const y = (1 - progress) * (1 - progress) * startY + 2 * (1 - progress) * progress * midY + progress * progress * endY;
+              particle.style.left = `${x}px`;
+              particle.style.top = `${y}px`;
+              particle.style.transform = `scale(${1 - progress * 0.3})`;
+            }
+          }, 16);
+        }, delay);
+      }
+    }
+
+    // Handles the transition: switches turns or finishes the game
+    function checkGameStatusAndSwitch() {
+      // Check if all cards are opened
+      const allOpened = cardsState.every(state => state === true);
+
+      if (allOpened) {
+        setTimeout(() => {
+          endGame();
+        }, 800);
+      } else {
+        // Toggle Active Team
+        currentTeam = currentTeam === 'A' ? 'B' : 'A';
+
+        // Show "ส่งสิทธิ์ให้ทีมถัดไป" Fullscreen banner overlay
+        sounds.turn();
+        const teamLabel = currentTeam === 'A' ? 'ทีม A' : 'ทีม B';
+        const teamColor = currentTeam === 'A' ? 'var(--team-a-color)' : 'var(--team-b-color)';
+
+        transitionTeamText.textContent = teamLabel;
+        transitionTeamText.style.color = teamColor;
+
+        transitionOverlay.classList.add('active');
+
+        setTimeout(() => {
+          transitionOverlay.classList.remove('active');
+          updateActiveTeamScoreboard();
+          updateTurnAnnouncement();
+        }, 1300);
+      }
+    }
+
+    // End Game Summary
+    function endGame() {
+      sounds.win();
+
+      // Update winner screen final score displays
+      document.getElementById('win-score-a').textContent = teamScores.A;
+      document.getElementById('win-score-b').textContent = teamScores.B;
+
+      const cardA = document.getElementById('win-card-a');
+      const cardB = document.getElementById('win-card-b');
+      const outcomeA = document.getElementById('win-outcome-a');
+      const outcomeB = document.getElementById('win-outcome-b');
+
+      const headline = document.getElementById('win-headline');
+      const sub = document.getElementById('win-announcement');
+
+      // Determine Winner
+      if (teamScores.A > teamScores.B) {
+        headline.textContent = "ทีม A ชนะกวีเอก!";
+        sub.innerHTML = `ยินดีด้วยกับ <span style="color:var(--team-a-color); font-weight:bold;">ทีม A</span> คว้ารางวัลเกียรติยศยอดกวีครานี้!`;
+
+        cardA.classList.add('winner-card');
+        cardB.classList.remove('winner-card');
+        outcomeA.textContent = "ผู้ชนะ";
+        outcomeA.classList.remove('outcome-draw');
+        outcomeB.textContent = "ผู้แพ้";
+        outcomeB.classList.remove('outcome-draw');
+      } else if (teamScores.B > teamScores.A) {
+        headline.textContent = "ทีม B ชนะกวีเอก!";
+        sub.innerHTML = `ยินดีด้วยกับ <span style="color:var(--team-b-color); font-weight:bold;">ทีม B</span> คว้ารางวัลเกียรติยศยอดกวีครานี้!`;
+
+        cardB.classList.add('winner-card');
+        cardA.classList.remove('winner-card');
+        outcomeB.textContent = "ผู้ชนะ";
+        outcomeB.classList.remove('outcome-draw');
+        outcomeA.textContent = "ผู้แพ้";
+        outcomeA.classList.remove('outcome-draw');
+      } else {
+        // Tie
+        headline.textContent = "ศึกนี้เสมอกัน!";
+        sub.innerHTML = `ทั้งสองทีมยอดเยี่ยมมาก มีไหวพริบและภูมิปัญญาอันเสมอภาค!`;
+
+        cardA.classList.add('winner-card');
+        cardB.classList.add('winner-card');
+        outcomeA.textContent = "เสมอกัน";
+        outcomeA.classList.add('outcome-draw');
+        outcomeB.textContent = "เสมอกัน";
+        outcomeB.classList.add('outcome-draw');
+      }
+
+      startConfetti();
+      switchScreen(screenGame, screenWinner);
+    }
+  </script>
+</body>
+
+</html>
